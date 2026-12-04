@@ -1,0 +1,22 @@
+name: Katalog Release Hazırlığı
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/init-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sabit dağıtım release oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view katalog-v1 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release mevcut; değiştirilmedi."
+          else
+            gh release create katalog-v1 --repo "$GH_REPO" --target main --title "Alin Aydınlatma Katalogları" --notes "PDF kataloglarını Assets bölümüne yükleyin. Boş release tabletlerde silme işlemi başlatmaz."
+          fi
